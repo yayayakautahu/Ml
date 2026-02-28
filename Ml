@@ -1,0 +1,136 @@
+loadstring(game:HttpGet("https://raw.githubusercontent.com/kamu/fis-it/main/fis.lua"))()repeat wait() until game:IsLoaded()
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+--========================
+-- LEADERSTATS
+--========================
+if not player:FindFirstChild("leaderstats") then
+    local leaderstats = Instance.new("Folder", player)
+    leaderstats.Name = "leaderstats"
+
+    local fish = Instance.new("IntValue", leaderstats)
+    fish.Name = "Fish"
+    fish.Value = 0
+
+    local secret = Instance.new("IntValue", leaderstats)
+    secret.Name = "SecretFish"
+    secret.Value = 0
+end
+
+local fishStat = player.leaderstats:FindFirstChild("Fish")
+local secretStat = player.leaderstats:FindFirstChild("SecretFish")
+
+--========================
+-- HAPUS GUI LAMA
+--========================
+if game.CoreGui:FindFirstChild("FisItGui") then
+    game.CoreGui.FisItGui:Destroy()
+end
+
+--========================
+-- GUI
+--========================
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "FisItGui"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,350,0,350)
+frame.Position = UDim2.new(0.5,-175,0.5,-175)
+frame.BackgroundColor3 = Color3.fromRGB(0,170,255)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,40)
+title.Text = "🎣 FIS IT"
+title.TextScaled = true
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1,1,1)
+
+--========================
+-- ISLAND SYSTEM
+--========================
+local currentIsland = "Normal"
+
+local islandPosition = Vector3.new(200,10,200)
+local icePosition = Vector3.new(600,10,300)
+local lavaPosition = Vector3.new(-400,10,-200)
+
+local function createIslandButton(text,posY,color,position,islandName)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.8,0,0,40)
+    btn.Position = UDim2.new(0.1,0,0,posY)
+    btn.Text = text
+    btn.TextScaled = true
+    btn.BackgroundColor3 = color
+    
+    btn.MouseButton1Click:Connect(function()
+        hrp.CFrame = CFrame.new(position)
+        currentIsland = islandName
+    end)
+end
+
+createIslandButton("🏝️ Pulau Biasa",60,Color3.fromRGB(0,255,127),islandPosition,"Normal")
+createIslandButton("❄️ Pulau Es",110,Color3.fromRGB(173,216,230),icePosition,"Ice")
+createIslandButton("🌋 Pulau Lava",160,Color3.fromRGB(255,85,0),lavaPosition,"Lava")
+
+--========================
+-- RARITY SYSTEM
+--========================
+local function getFish()
+    local chance = math.random(1,100)
+
+    if currentIsland == "Normal" then
+        if chance <= 1 then return "Secret"
+        elseif chance <= 7 then return "Epic"
+        elseif chance <= 25 then return "Rare"
+        else return "Normal" end
+
+    elseif currentIsland == "Ice" then
+        if chance <= 3 then return "Secret"
+        elseif chance <= 13 then return "Epic"
+        elseif chance <= 35 then return "Rare"
+        else return "Normal" end
+
+    elseif currentIsland == "Lava" then
+        if chance <= 5 then return "Secret"
+        elseif chance <= 20 then return "Epic"
+        elseif chance <= 45 then return "Rare"
+        else return "Normal" end
+    end
+end
+
+--========================
+-- FIS BUTTON
+--========================
+local button = Instance.new("TextButton", frame)
+button.Size = UDim2.new(0.8,0,0,60)
+button.Position = UDim2.new(0.1,0,0,230)
+button.Text = "🎣 FIS IT!"
+button.TextScaled = true
+button.BackgroundColor3 = Color3.fromRGB(255,255,0)
+button.TextColor3 = Color3.new(0,0,0)
+
+button.MouseButton1Click:Connect(function()
+    local result = getFish()
+
+    if result == "Secret" then
+        secretStat.Value += 1
+        button.Text = "🔥 SECRET!!!"
+    elseif result == "Epic" then
+        fishStat.Value += 3
+        button.Text = "💎 EPIC!"
+    elseif result == "Rare" then
+        fishStat.Value += 2
+        button.Text = "⭐ RARE!"
+    else
+        fishStat.Value += 1
+        button.Text = "🐟 Normal"
+    end
+
+    wait(0.6)
+    button.Text = "🎣 FIS IT!"
+end)
+
+print("FIS IT FULL SYSTEM LOADED!")
